@@ -351,6 +351,11 @@ By default, rows alternate two shades of gray with white text, and the **whole r
 
 ## Changelog
 
+### 1.10.2
+
+- **Build:** the package now contains only the library (`dist/index.js`, ~25 kB) and its types (`dist/types`). Demo files, compiled tests and screenshots are no longer published, and the dependencies (`@heroui/*`, `@heroicons/react`, `uuid`) are no longer bundled a second time: your project installs them once.
+- **Build:** `package.json` only declares files that exist (`types`, `exports`).
+
 ### 1.10.1
 
 - **Fix:** the library no longer injects a global stylesheet. Its `!important` hover rule (light gray background, black text) overrode the default hover and the `hoverBackgroundColor` / `hoverTextColor` options.

@@ -4,17 +4,26 @@ import { resolve } from 'path'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import dts from 'vite-plugin-dts'
+import pkg from './package.json'
 
-// https://vite.dev/config/
+/**
+ * Construction de la bibliothèque publiée sur npm : src/index.ts → dist/index.js (ESM) et ses
+ * types dans dist/types. Les dépendances et peerDependencies ne sont pas embarquées : le projet
+ * utilisateur les installe une seule fois, au lieu d'en recevoir une seconde copie dans le paquet.
+ * La page de démonstration a sa propre configuration : vite.demo.config.ts.
+ */
+const externalPackages = [...Object.keys(pkg.dependencies), ...Object.keys(pkg.peerDependencies)]
+const isExternal = (id: string) => externalPackages.some((name) => id === name || id.startsWith(`${name}/`))
+
 export default defineConfig({
   plugins: [
     react(),
     dts({
-      insertTypesEntry: true,
-      //Exclude tests and stories if any
       entryRoot: 'src',
       tsconfigPath: 'tsconfig.app.json',
       outDir: 'dist/types',
+      include: ['src/index.ts', 'src/components/**/*.tsx'],
+      exclude: ['src/**/*.test.tsx'],
     }),
   ],
   resolve: {
@@ -22,25 +31,18 @@ export default defineConfig({
       '@': resolve(__dirname, 'src'),
     },
   },
+  publicDir: false,
   build: {
-    emptyOutDir: false,
+    emptyOutDir: true,
     lib: {
       entry: resolve(__dirname, 'src/index.ts'),
-      name: 'ReactTableLibrary',
       formats: ['es'],
+      fileName: 'index',
     },
     rollupOptions: {
-      external: ['react', 'react-dom', 'react/jsx-runtime'],
-      output: {
-        entryFileNames: 'index.js',
-        globals: {
-          react: 'React',
-          'react-dom': 'ReactDOM',
-          'react/jsx-runtime': 'JSX',
-        },
-      },
+      external: isExternal,
     },
-    minify:'esbuild',
+    minify: 'esbuild',
   },
   test: {
     globals: true,
