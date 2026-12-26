@@ -1,7 +1,7 @@
 {
   "name": "react-ts-tab-lib",
   "private": false,
-  "version": "1.10.0",
+  "version": "1.10.1",
   "sideEffects": false,
   "type": "module",
   "main": "./dist/index.js",
@@ -16,8 +16,7 @@
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
   "files": [
-    "dist",
-    "dist/styles.css"
+    "dist"
   ],
   "scripts": {
     "dev": "vite dev",
@@ -50,6 +49,8 @@
     "@types/react": "^18.3.18",
     "@types/react-dom": "^18.3.5",
     "@vitejs/plugin-react": "^4.3.4",
+    "@vitest/coverage-v8": "^3.0.9",
+    "@vitest/ui": "^3.0.9",
     "antd": "^5.24.3",
     "esbuild-plugin-postcss2": "^0.1.2",
     "esbuild-plugin-tailwindcss": "^2.0.1",
@@ -67,9 +68,6 @@
     "typescript-eslint": "^8.18.2",
     "vite": "^6.0.5",
     "vite-plugin-dts": "^4.5.0",
-    "vite-plugin-lib-inject-css": "^2.2.1",
-    "@vitest/coverage-v8": "^3.0.9",
-    "@vitest/ui": "^3.0.9",
     "vitest": "^3.0.9"
   },
   "author": {

@@ -12,6 +12,19 @@
 npm install react-ts-tab-lib
 ```
 
+The component is styled with **Tailwind CSS** classes, its defaults included (alternating rows, hover…). Your Tailwind build must therefore scan the library, otherwise those classes are never generated:
+
+- **Tailwind v4** — in the CSS file that imports Tailwind (adjust the path to where `node_modules` is):
+
+```css
+@import 'tailwindcss';
+@source '../node_modules/react-ts-tab-lib/dist';
+```
+
+- **Tailwind v3** — in `tailwind.config.js`, add `'./node_modules/react-ts-tab-lib/dist/**/*.js'` to `content`.
+
+The library ships no stylesheet of its own.
+
 ## Basic usage
 
     Start by importing the `Table` component and the prop type `Columns`  from the library.
@@ -177,17 +190,21 @@ Add a `textContent` prop :
 
 > `<mark>`*Note that you must respect this definition of custtomizeSampleInfoTextContent if you want to customize the message* `</mark>`
 
-### To define a background color on hover a row :
+### To change the colors of a hovered row :
 
-    In your main CSS file, add that :
+The whole row is highlighted when hovered (see [rows options](#rows-options)). To change its colors, pass Tailwind `group-hover:` classes:
 
-```css
-[data-row]:hover div {
-  background-color: #e8e8e8 !important;
-}
+```tsx
+<Table
+    ...
+    styleClassNames={{
+      rows: {
+        hoverBackgroundColor: 'group-hover:bg-blue-100',
+        hoverTextColor: 'group-hover:text-blue-950',
+      }
+    }}
+/>
 ```
-
-> `<mark>`Do not forget the mention !important `</mark>`
 
 ### To define a behaviour when you click on a row :
 
@@ -333,6 +350,12 @@ By default, rows alternate two shades of gray with white text, and the **whole r
 | navButtonsColor            |             | string | '#fff'              |
 
 ## Changelog
+
+### 1.10.1
+
+- **Fix:** the library no longer injects a global stylesheet. Its `!important` hover rule (light gray background, black text) overrode the default hover and the `hoverBackgroundColor` / `hoverTextColor` options.
+- **Docs:** your Tailwind build must scan the library (`@source` with Tailwind v4, `content` with v3), see [Installation](#installation).
+- **Demo:** the demo page compiles Tailwind again (it was published without styles).
 
 ### 1.10.0
 
