@@ -22,3 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Produits de construction et de tests
+dist-demo
+coverage
+stats.html
+vite.config.js

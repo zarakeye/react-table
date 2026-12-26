@@ -2,6 +2,8 @@
 
     A small TypeScript library developed for React rendering a generic table of selected properties of typed entries. It allows to customize the displayed name of every property as column header and how its value is rendered. A search bar allows to look for some occurrence of its input in entries.
 
+**Live demo: [tablelib.stephanebazze.fr](https://tablelib.stephanebazze.fr)**
+
 ## Installation
 
     **react-ts-tab-lib** requires react 19 and can be used in your project by running the following command at the root of your project:
