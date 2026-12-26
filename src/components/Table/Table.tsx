@@ -107,6 +107,10 @@ export type PaginationClassNames = {
 export type RowsClassNames = {
   oddRowBackgroundColor?: string;
   evenRowBackgroundColor?: string;
+  /** Background of every cell of the hovered row (a `group-hover:` class). */
+  hoverBackgroundColor?: string;
+  /** Text color of every cell of the hovered row (a `group-hover:` class). */
+  hoverTextColor?: string;
   marginL?: string;
   marginR?: string;
   paddingT?: string;
@@ -376,6 +380,8 @@ function Table <T extends Record<string, any>>({
     <div className='table-root'>
       <div className={`my-5`}>
         <div className={`flex flex-col justify-between items-center my-5 gap-y-3.5 ${styleClassNames?.rangeOptionsAndSearchBarArea ?? ''}`}>
+          {/* The selector is useless when every row already fits on the smallest page. */}
+          {rows.length > Math.min(...rangeLengthOptions) && (
           <div>
             <label htmlFor="rangeLength" className='sr-only'>Displayed entries</label>
             <Dropdown>
@@ -428,6 +434,7 @@ function Table <T extends Record<string, any>>({
               </DropdownMenu>
             </Dropdown>
           </div>
+          )}
 
           <div>
             <label
@@ -557,7 +564,7 @@ function Table <T extends Record<string, any>>({
                       <div
                         className={`
                           ${styleClassNames?.rows?.oddRowBackgroundColor ?? 'bg-gray-500'}
-                          ${styleClassNames?.rows?.textColor ?? ''}
+                          ${styleClassNames?.rows?.textColor ?? 'text-white'}
                         `}
                       >
                         {textContent?.emptyTableText ?? 'No data available in table'}
@@ -590,6 +597,8 @@ function Table <T extends Record<string, any>>({
                     }
                   }}
                   className={`
+                    group
+                    ${onRowClick ? 'cursor-pointer' : ''}
                     ${styleClassNames?.rows?.height ?? 'h-[30px]'}
                     ${styleClassNames?.rows?.paddingB ?? 'last:pt-[15px]'}
                   `}
@@ -608,12 +617,14 @@ function Table <T extends Record<string, any>>({
                           
                           className={`
                             flex justify-between items-center px-[10px] py-[5px] h-full transition-colors duration-200
-                            ${styleClassNames?.rows?.textColor ?? ''}
+                            ${styleClassNames?.rows?.textColor ?? 'text-white'}
                             ${
                               rowIndex % 2 === 0
                                 ? styleClassNames?.rows?.oddRowBackgroundColor ?? 'bg-gray-500'
                                 : styleClassNames?.rows?.evenRowBackgroundColor ?? 'bg-gray-600'
                             }
+                            ${styleClassNames?.rows?.hoverBackgroundColor ?? 'group-hover:bg-gray-200'}
+                            ${styleClassNames?.rows?.hoverTextColor ?? 'group-hover:text-gray-900'}
                             ${columnsWidth[colIndex] ? `w-[${columnsWidth[colIndex]}px]` : ''}
                             ${colIndex === 0
                               ? styleClassNames?.rows?.marginL ?? 'ml-[15px]'

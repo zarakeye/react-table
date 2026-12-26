@@ -207,12 +207,14 @@ Add a `textContent` prop :
 
 ### To customize range options
 
-    Give to the `rangeOptions` prop an array of numbers representing the lengths available for sampling.
+    Give to the `rangeLengthOptions` prop an array of numbers representing the lengths available for sampling.
+
+    The selector is only displayed when it is useful: when the table has more rows than the smallest option. With 3 rows and options starting at 10, every row already fits on one page, so the selector is hidden.
 
 ```ts
 <Table
     ...
-    rangeOptions={[5, 12, 15, 25]}
+    rangeLengthOptions={[5, 12, 15, 25]}
 />
 ```
 
@@ -302,13 +304,17 @@ Class names satisfies Tailwiind.
 
 | Option                 | Description | Type   | Default value |
 | ---------------------- | ----------- | ------ | ------------- |
-| oddRowBackgroundColor  |             | string | 'bg-gray-500' |
-| evenRowBackgroundColor |             | string | 'bg-gray-600' |
+| oddRowBackgroundColor  | Background of odd rows | string | 'bg-gray-500' |
+| evenRowBackgroundColor | Background of even rows | string | 'bg-gray-600' |
+| hoverBackgroundColor   | Background of the hovered row (whole row) | string | 'group-hover:bg-gray-200' |
+| hoverTextColor         | Text color of the hovered row (whole row) | string | 'group-hover:text-gray-900' |
 | marginL                |             | string | 'ml-[15px]'   |
 | marginR                |             | string | 'mr-[15px]'   |
 | paddingT               |             | string | 'pt-[10px]'   |
 | height                 |             | string | 'h-[30px]'    |
-| textColor              |             | string |               |
+| textColor              | Text color of the rows | string | 'text-white' |
+
+By default, rows alternate two shades of gray with white text, and the **whole row** is highlighted when hovered: each row is a Tailwind `group`, so the hover classes use `group-hover:`. The default colors meet the WCAG AA contrast ratio (white on gray-500: 4.8:1; gray-900 on gray-200 when hovered). Rows get a pointer cursor when `onRowClick` is set.
 
 ## pagination options
 
@@ -327,6 +333,12 @@ Class names satisfies Tailwiind.
 | navButtonsColor            |             | string | '#fff'              |
 
 ## Changelog
+
+### 1.10.0
+
+- **Feature:** default row styles: alternating gray rows, white text, and a whole-row hover (`group-hover:`), with WCAG AA contrast. New `rows` options: `hoverBackgroundColor`, `hoverTextColor`.
+- **Feature:** the range length selector is hidden when every row fits on the smallest page.
+- **Feature:** pointer cursor on rows when `onRowClick` is set.
 
 ### 1.9.5
 

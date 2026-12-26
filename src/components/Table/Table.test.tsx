@@ -313,3 +313,32 @@ describe('Table — rows received after the first render', () => {
     expect(firstCells.slice(0, 3)).toEqual(['Adam', 'Jane', 'John']);
   });
 });
+
+describe('Table — range length selector', () => {
+  it('is hidden when every row fits on the smallest page', () => {
+    render(<Table columns={columns} rows={rows.slice(0, 3)} />);
+    expect(screen.queryByText(/Show \d+ entries/)).toBeNull();
+  });
+
+  it('is shown when the rows exceed the smallest page', () => {
+    render(<Table columns={columns} rows={rows} />);
+    expect(screen.getByText('Show 10 entries')).toBeInTheDocument();
+  });
+
+  it('follows custom options: hidden at 5 rows when the smallest page is 5', () => {
+    render(<Table columns={columns} rows={rows.slice(0, 5)} rangeLengthOptions={[5, 15]} />);
+    expect(screen.queryByText(/Show \d+ entries/)).toBeNull();
+  });
+});
+
+describe('Table — default row styles', () => {
+  it('alternates the row colors, with white text and a whole-row hover', () => {
+    render(<Table columns={columns} rows={rows} defaultOrder={{ property: 'firstName', order: 'asc' }} />);
+    const [first, second] = screen.getAllByRole('row').filter((row) => row.hasAttribute('data-row'));
+    expect(first).toHaveClass('group');
+    const firstCell = first.querySelector('td > div') as HTMLElement;
+    const secondCell = second.querySelector('td > div') as HTMLElement;
+    expect(firstCell).toHaveClass('bg-gray-500', 'text-white', 'group-hover:bg-gray-200', 'group-hover:text-gray-900');
+    expect(secondCell).toHaveClass('bg-gray-600');
+  });
+});
