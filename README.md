@@ -325,7 +325,8 @@ Class names satisfies Tailwiind.
 | evenRowBackgroundColor | Background of even rows | string | 'bg-gray-600' |
 | hoverBackgroundColor   | Background of the hovered row (whole row) | string | 'group-hover:bg-gray-200' |
 | hoverTextColor         | Text color of the hovered row (whole row) | string | 'group-hover:text-gray-900' |
-| paddingX               | Horizontal padding of every cell | string | 'px-[10px]' |
+| paddingX               | Horizontal padding of every cell | string | 'px-4' |
+| paddingY               | Vertical padding of every cell | string | 'py-2' |
 | paddingT               | Top padding of the "no data" row | string |               |
 | height                 |             | string | 'h-[30px]'    |
 | textColor              | Text color of the rows | string | 'text-white' |
@@ -349,6 +350,11 @@ By default, rows alternate two shades of gray with white text. The colors paint 
 | navButtonsColor            |             | string | '#fff'              |
 
 ## Changelog
+
+### 1.12.0
+
+- **Rows:** airier cells by default: `px-4 py-2` (was `px-[10px] py-[5px]`).
+- **Rows:** new `paddingY` option, the vertical padding of every cell.
 
 ### 1.11.0
 

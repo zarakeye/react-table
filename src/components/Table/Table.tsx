@@ -114,6 +114,8 @@ export type RowsClassNames = {
   paddingB?: string;
   /** Horizontal padding of every cell. */
   paddingX?: string;
+  /** Vertical padding of every cell. */
+  paddingY?: string;
   height?: string;
   textColor?: string;
 }
@@ -554,9 +556,10 @@ function Table <T extends Record<string, any>>({
                     role='cell'
                     colSpan={columns.length}
                     className={`
-                      text-center truncate py-[5px]
+                      text-center truncate
+                      ${styleClassNames?.rows?.paddingY ?? 'py-2'}
                       ${styleClassNames?.rows?.paddingT ?? ''}
-                      ${styleClassNames?.rows?.paddingX ?? 'px-[10px]'}
+                      ${styleClassNames?.rows?.paddingX ?? 'px-4'}
                       ${styleClassNames?.rows?.oddRowBackgroundColor ?? 'bg-gray-500'}
                       ${styleClassNames?.rows?.textColor ?? 'text-white'}
                     `}
@@ -603,9 +606,10 @@ function Table <T extends Record<string, any>>({
                         key={uuidv4()}
                         role='cell'
                         className={`
-                          py-[5px] text-left transition-colors duration-200
+                          text-left transition-colors duration-200
+                          ${styleClassNames?.rows?.paddingY ?? 'py-2'}
                           ${styleClassNames?.cells ?? 'whitespace-nowrap'}
-                          ${styleClassNames?.rows?.paddingX ?? 'px-[10px]'}
+                          ${styleClassNames?.rows?.paddingX ?? 'px-4'}
                           ${styleClassNames?.rows?.textColor ?? 'text-white'}
                           ${
                             rowIndex % 2 === 0

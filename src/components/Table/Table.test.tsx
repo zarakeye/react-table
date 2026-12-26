@@ -339,7 +339,7 @@ describe('Table — default row styles', () => {
     // The colors are on the cell itself (not on a wrapper around its text): the whole cell is painted.
     const [firstCell] = within(first).getAllByRole('cell');
     const [secondCell] = within(second).getAllByRole('cell');
-    expect(firstCell).toHaveClass('bg-gray-500', 'text-white', 'px-[10px]', 'group-hover:bg-gray-200', 'group-hover:text-gray-900');
+    expect(firstCell).toHaveClass('bg-gray-500', 'text-white', 'px-4', 'py-2', 'group-hover:bg-gray-200', 'group-hover:text-gray-900');
     expect(secondCell).toHaveClass('bg-gray-600');
     expect(firstCell.querySelector('div')).toBeNull();
   });
