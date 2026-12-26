@@ -325,13 +325,12 @@ Class names satisfies Tailwiind.
 | evenRowBackgroundColor | Background of even rows | string | 'bg-gray-600' |
 | hoverBackgroundColor   | Background of the hovered row (whole row) | string | 'group-hover:bg-gray-200' |
 | hoverTextColor         | Text color of the hovered row (whole row) | string | 'group-hover:text-gray-900' |
-| marginL                |             | string | 'ml-[15px]'   |
-| marginR                |             | string | 'mr-[15px]'   |
-| paddingT               |             | string | 'pt-[10px]'   |
+| paddingX               | Horizontal padding of every cell | string | 'px-[10px]' |
+| paddingT               | Top padding of the "no data" row | string |               |
 | height                 |             | string | 'h-[30px]'    |
 | textColor              | Text color of the rows | string | 'text-white' |
 
-By default, rows alternate two shades of gray with white text, and the **whole row** is highlighted when hovered: each row is a Tailwind `group`, so the hover classes use `group-hover:`. The default colors meet the WCAG AA contrast ratio (white on gray-500: 4.8:1; gray-900 on gray-200 when hovered). Rows get a pointer cursor when `onRowClick` is set.
+By default, rows alternate two shades of gray with white text. The colors paint **each cell in full** (not just the text), and the rows touch each other, so the stripes are continuous. The **whole row** is highlighted when hovered: each row is a Tailwind `group`, so the hover classes use `group-hover:`. The default colors meet the WCAG AA contrast ratio (white on gray-500: 4.8:1; gray-900 on gray-200 when hovered). Rows get a pointer cursor when `onRowClick` is set.
 
 ## pagination options
 
@@ -350,6 +349,12 @@ By default, rows alternate two shades of gray with white text, and the **whole r
 | navButtonsColor            |             | string | '#fff'              |
 
 ## Changelog
+
+### 1.11.0
+
+- **Rows:** background, text color and hover now paint the **whole cell** (`<td>`), instead of a box around its text; the gaps between rows are gone, so the stripes are continuous, even when a cell wraps on several lines. Cell content is left-aligned.
+- **Rows:** `paddingX` now sets the horizontal padding of every cell (default `px-[10px]`).
+- **Removed:** `rows.marginL` and `rows.marginR`, which had no effect on table cells.
 
 ### 1.10.2
 

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Column } from './Table';
 import Table from './Table';
@@ -332,13 +332,15 @@ describe('Table — range length selector', () => {
 });
 
 describe('Table — default row styles', () => {
-  it('alternates the row colors, with white text and a whole-row hover', () => {
+  it('alternates the row colors on the whole cells, with white text and a whole-row hover', () => {
     render(<Table columns={columns} rows={rows} defaultOrder={{ property: 'firstName', order: 'asc' }} />);
     const [first, second] = screen.getAllByRole('row').filter((row) => row.hasAttribute('data-row'));
     expect(first).toHaveClass('group');
-    const firstCell = first.querySelector('td > div') as HTMLElement;
-    const secondCell = second.querySelector('td > div') as HTMLElement;
-    expect(firstCell).toHaveClass('bg-gray-500', 'text-white', 'group-hover:bg-gray-200', 'group-hover:text-gray-900');
+    // The colors are on the cell itself (not on a wrapper around its text): the whole cell is painted.
+    const [firstCell] = within(first).getAllByRole('cell');
+    const [secondCell] = within(second).getAllByRole('cell');
+    expect(firstCell).toHaveClass('bg-gray-500', 'text-white', 'px-[10px]', 'group-hover:bg-gray-200', 'group-hover:text-gray-900');
     expect(secondCell).toHaveClass('bg-gray-600');
+    expect(firstCell.querySelector('div')).toBeNull();
   });
 });

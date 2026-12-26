@@ -110,10 +110,9 @@ export type RowsClassNames = {
   hoverBackgroundColor?: string;
   /** Text color of every cell of the hovered row (a `group-hover:` class). */
   hoverTextColor?: string;
-  marginL?: string;
-  marginR?: string;
   paddingT?: string;
   paddingB?: string;
+  /** Horizontal padding of every cell. */
   paddingX?: string;
   height?: string;
   textColor?: string;
@@ -555,19 +554,14 @@ function Table <T extends Record<string, any>>({
                     role='cell'
                     colSpan={columns.length}
                     className={`
-                      ${styleClassNames?.rows?.paddingT ?? 'mt-[10px]'}
-                      ${'text-center truncate'}
-                      ${styleClassNames?.rows?.paddingX ?? 'px-[15px]'}
+                      text-center truncate py-[5px]
+                      ${styleClassNames?.rows?.paddingT ?? ''}
+                      ${styleClassNames?.rows?.paddingX ?? 'px-[10px]'}
+                      ${styleClassNames?.rows?.oddRowBackgroundColor ?? 'bg-gray-500'}
+                      ${styleClassNames?.rows?.textColor ?? 'text-white'}
                     `}
                   >
-                      <div
-                        className={`
-                          ${styleClassNames?.rows?.oddRowBackgroundColor ?? 'bg-gray-500'}
-                          ${styleClassNames?.rows?.textColor ?? 'text-white'}
-                        `}
-                      >
-                        {textContent?.emptyTableText ?? 'No data available in table'}
-                      </div>
+                    {textContent?.emptyTableText ?? 'No data available in table'}
                   </td>
                 </tr>
               )}
@@ -609,37 +603,23 @@ function Table <T extends Record<string, any>>({
                         key={uuidv4()}
                         role='cell'
                         className={`
-                          ${styleClassNames?.cells ?? 'whitespace-nowrap'} py-[2.5px]
+                          py-[5px] text-left transition-colors duration-200
+                          ${styleClassNames?.cells ?? 'whitespace-nowrap'}
+                          ${styleClassNames?.rows?.paddingX ?? 'px-[10px]'}
+                          ${styleClassNames?.rows?.textColor ?? 'text-white'}
+                          ${
+                            rowIndex % 2 === 0
+                              ? styleClassNames?.rows?.oddRowBackgroundColor ?? 'bg-gray-500'
+                              : styleClassNames?.rows?.evenRowBackgroundColor ?? 'bg-gray-600'
+                          }
+                          ${styleClassNames?.rows?.hoverBackgroundColor ?? 'group-hover:bg-gray-200'}
+                          ${styleClassNames?.rows?.hoverTextColor ?? 'group-hover:text-gray-900'}
+                          ${columnsWidth[colIndex] ? `w-[${columnsWidth[colIndex]}px]` : ''}
                         `}
                       >
-                        <div
-                          
-                          className={`
-                            flex justify-between items-center px-[10px] py-[5px] h-full transition-colors duration-200
-                            ${styleClassNames?.rows?.textColor ?? 'text-white'}
-                            ${
-                              rowIndex % 2 === 0
-                                ? styleClassNames?.rows?.oddRowBackgroundColor ?? 'bg-gray-500'
-                                : styleClassNames?.rows?.evenRowBackgroundColor ?? 'bg-gray-600'
-                            }
-                            ${styleClassNames?.rows?.hoverBackgroundColor ?? 'group-hover:bg-gray-200'}
-                            ${styleClassNames?.rows?.hoverTextColor ?? 'group-hover:text-gray-900'}
-                            ${columnsWidth[colIndex] ? `w-[${columnsWidth[colIndex]}px]` : ''}
-                            ${colIndex === 0
-                              ? styleClassNames?.rows?.marginL ?? 'ml-[15px]'
-                              : ''
-                            }
-                            ${colIndex === columns.length - 1
-                              ? styleClassNames?.rows?.marginR ?? 'mr-[15px]'
-                              : ''
-                            }
-                          `}
-                        >
-                          {column.render
-                            ? column.render(row[column.property])
-                            : row[column.property] as ReactNode
-                          }
-                        </div>
+                        {column.render
+                          ? column.render(row[column.property])
+                          : row[column.property] as ReactNode}
                       </td>
                     )))
                   }
