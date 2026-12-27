@@ -355,6 +355,10 @@ By default, rows alternate two shades of gray with white text. The colors paint 
 | buttonBackgroundColorHover |             | string | 'hover:bg-gray-500' |
 | navButtonsColor            |             | string | '#fff'              |
 
+## How it works, and why
+
+[docs/evolution.md](https://github.com/zarakeye/react-ts-tab-lib/blob/main/docs/evolution.md) (in French) explains how the implementation evolved: derived data instead of copied state, overridable default styles, stable keys, keyboard support.
+
 ## Changelog
 
 ### 1.13.0
