@@ -222,6 +222,12 @@ The whole row is highlighted when hovered (see [rows options](#rows-options)). T
 />
 ```
 
+Rows then also work with the keyboard: Tab to reach one, Enter to open it.
+
+### To use the table with the keyboard
+
+Nothing to configure: Tab goes through the search field, the column headers and the pagination, and Enter activates them. The sorted column is announced to screen readers. Translate the button names with `previousPageButtonLabel` and `nextPageButtonLabel` (see [texts](#to-customize-texts)).
+
 ### To customize range options
 
     Give to the `rangeLengthOptions` prop an array of numbers representing the lengths available for sampling.
@@ -350,6 +356,19 @@ By default, rows alternate two shades of gray with white text. The colors paint 
 | navButtonsColor            |             | string | '#fff'              |
 
 ## Changelog
+
+### 1.13.0
+
+- **Keyboard:** each header is now a real button: reach it with Tab, sort with Enter or Space. The focus stays where it is after sorting or changing page.
+- **Keyboard:** with `onRowClick`, rows can be focused and opened with Enter.
+- **Screen readers:** the sorted column is announced (`aria-sort`); invalid roles are gone; `previousPageButtonLabel` and `nextPageButtonLabel`, ignored until now, name the pagination buttons.
+- **Pagination:** the previous and next buttons stay visible, dimmed, on the first and last pages.
+- **Fixed:** the range selector shows the first of your `rangeLengthOptions` (it always said 10).
+- **Fixed:** two tables can share a page (the search field ids no longer collide).
+- **Performance:** rows are no longer rebuilt on every hover.
+- **Removed:** the `id: …` tooltip on cells, and the `uuid` dependency.
+
+If your tests look for the roles `nextButton` / `previousButton`, or for `Sort by …`, use the button names instead: `getByRole('button', { name: 'Next page' })`, or the column name.
 
 ### 1.12.0
 

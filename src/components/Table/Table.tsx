@@ -1,10 +1,7 @@
 import { ChevronDownIcon } from '@heroicons/react/24/solid';
 import { Button } from '@heroui/button';
 import { Dropdown, DropdownItem, DropdownMenu, DropdownTrigger } from "@heroui/dropdown";
-import { type Selection } from '@heroui/react';
-import * as React from 'react';
-import { type ChangeEvent, JSX, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
-import { v4 as uuidv4 } from 'uuid';
+import { type ChangeEvent, JSX, type ReactNode, useEffect, useId, useMemo, useRef, useState } from 'react';
 
 export type DataType = 'string' | 'number' | 'date' | 'boolean' | 'custom';
 export type OrderType = 'asc' | 'desc';
@@ -201,6 +198,10 @@ const generatePagesNumbers = (current: number, total: number): (number | string)
  *   defaultOrder: ActiveOrderType<T> | null
  *   textContent: TextContentType | null
  *
+ * Keyboard:
+ *   Tab reaches the sort button of each header, the rows (when onRowClick is given) and the
+ *   pagination buttons; Enter activates them. Keys are stable: sorting or paginating keeps the focus.
+ *
  * State:
  *   allRows: T[]
  *   columnsWidth: number[]
@@ -208,8 +209,6 @@ const generatePagesNumbers = (current: number, total: number): (number | string)
  *   currentPage: number
  *   pagesNumber: number
  *   displayedRange: T[]
- *   hoveredRow: T | null
- *   selectedKeys: Selection
  *
  * Effects:
  *   Updates the sample length when the user selects a new number of displayed entries.
@@ -244,11 +243,10 @@ function Table <T extends Record<string, any>>({
     order: defaultOrder?.order ?? 'asc'
   });
   const [columnsWidth, setColumnsWidth] = useState<number[]>([]);
-  const [, setHoveredRow] = useState<T | null>(null);
-  const [selectedKeys, setSelectedKeys] = useState<Selection>(new Set([10]));
+  const searchId = useId();
 
   const columnHeaderRef = useRef<HTMLTableCellElement>(null);
-  const columnNameRef = useRef<HTMLDivElement>(null);
+  const columnNameRef = useRef<HTMLSpanElement>(null);
   const rowRef = useRef<HTMLTableRowElement>(null);
   
   /**
@@ -282,12 +280,9 @@ function Table <T extends Record<string, any>>({
  
   /**
    * Toggles the order between ascending and descending order when the user clicks on a table header.
-   * @param e - The mouse event triggered by clicking the table header.
    * @param property - The property to sort the rows by.
    */
-  const handleOrderChange = (e: React.MouseEvent<HTMLDivElement, MouseEvent>, property: keyof T) => {
-    e.preventDefault();
-
+  const handleOrderChange = (property: keyof T) => {
     if (activeOrder?.property === property) {
       if (activeOrder?.order === 'asc') {
         setActiveOrder({ property, order: 'desc' });
@@ -367,15 +362,6 @@ function Table <T extends Record<string, any>>({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [columns]);
 
-  /**
-   * Creates a comma-separated string of selected keys from the selectedKeys Set.
-   * Replaces underscores with empty strings.
-   */
-  const selectedValue = useMemo(
-    () => Array.from(selectedKeys).join(', ').replace(/_/g, ''),
-    [selectedKeys]
-  )
-
   return (
     <div className='table-root'>
       <div className={`my-5`}>
@@ -383,7 +369,6 @@ function Table <T extends Record<string, any>>({
           {/* The selector is useless when every row already fits on the smallest page. */}
           {rows.length > Math.min(...rangeLengthOptions) && (
           <div>
-            <label htmlFor="rangeLength" className='sr-only'>Displayed entries</label>
             <Dropdown>
               <DropdownTrigger>
                 <Button
@@ -398,7 +383,7 @@ function Table <T extends Record<string, any>>({
                   }
                 >
                   <span >
-                    {`${textContent?.sampleLabelPrefix ?? 'Show'} ${selectedValue} ${textContent?.sampleLabelSuffix ?? 'entries'}`}
+                    {`${textContent?.sampleLabelPrefix ?? 'Show'} ${rangeLength} ${textContent?.sampleLabelSuffix ?? 'entries'}`}
                     <ChevronDownIcon 
                       className="pl-[10px] inline-block h-5 w-[30px] text-white ui-open:rotate-180 transition-transform"
                       aria-hidden="true"
@@ -408,13 +393,11 @@ function Table <T extends Record<string, any>>({
               </DropdownTrigger>
               <DropdownMenu
                 disallowEmptySelection
-                aria-labelledby="Sample Length"
-                selectedKeys={selectedKeys}
+                selectedKeys={new Set([String(rangeLength)])}
                 selectionMode='single'
                 variant='flat'
                 onSelectionChange={e => {
                   if (!e.currentKey) return
-                  setSelectedKeys(new Set([e.currentKey]))
                   handleRangeLengthChange(e.currentKey)
                 }}
                 className={`
@@ -438,7 +421,7 @@ function Table <T extends Record<string, any>>({
 
           <div>
             <label
-              htmlFor="search"
+              htmlFor={searchId}
               className={styleClassNames?.searchBar?.label ?? 'mr-2.5'}
             >
               {textContent?.searchLabel ?? 'Search'}
@@ -447,7 +430,7 @@ function Table <T extends Record<string, any>>({
             <input
               type="text"
               name="search"
-              id="search"
+              id={searchId}
               placeholder={textContent?.searchPlaceholder ?? ''}
               className={`
                 ${styleClassNames?.searchBar?.inputPadding ?? 'px-[10px] py-[5px]'}
@@ -477,22 +460,23 @@ function Table <T extends Record<string, any>>({
             <thead>
               <tr
                 role='row'
-                key={uuidv4()}
                 className={`sticky top-0 z-10`}
               >
                 {columns.map((key, index) => (
                   <th
-                    key={uuidv4()}
+                    key={String(key.property)}
                     role='columnheader'
+                    aria-sort={
+                      activeOrder.property !== key.property ? undefined
+                        : activeOrder.order === 'asc' ? 'ascending' : 'descending'
+                    }
                     className="cursor-pointer"
                     ref={columnHeaderRef}
                   >
-                    <div
-                      aria-label={`Sort by ${key.displayName}`}
-                      role='button'
-                      key={index}
+                    <button
+                      type='button'
                       className={`
-                        flex justify-between items-center
+                        w-full cursor-pointer flex justify-between items-center
                         ${styleClassNames?.tableHeaders?.gap ?? 'gap-2.5'}
                         ${styleClassNames?.tableHeaders?.padding ?? 'py-[5px]'}
                         ${styleClassNames?.tableHeaders?.margin ?? 'mb-[10px]'}
@@ -506,22 +490,23 @@ function Table <T extends Record<string, any>>({
                         ${index === columns.length - 1 ? styleClassNames?.tableHeaders?.borderR ?? 'border-r-4' : ''}
                         ${index === columns.length - 1 ? styleClassNames?.tableHeaders?.roundedR ?? 'rounded-tr-[20px] rounded-br-[20px]' : ''}
                       `}
-                      onClick={e => handleOrderChange(e, key.property)}
+                      onClick={() => handleOrderChange(key.property)}
                     >
-                      <div className={`flex items-center justify-between w-[100%] pl-[18px] pr-[5px]`}>
-                        <div className='flex-1 text-center overflow-hidden mr-[10px]'>
-                          <p
+                      <span className={`flex items-center justify-between w-[100%] pl-[18px] pr-[5px]`}>
+                        <span className='block flex-1 text-center overflow-hidden mr-[10px]'>
+                          <span
                             ref={columnNameRef}
-                            className='whitespace-nowrap'
+                            className='block whitespace-nowrap'
                           >
                             {key.displayName ? key.displayName : String(key.property)}
-                          </p>
-                        </div>
-                        <div>
-                          <div
+                          </span>
+                        </span>
+                        <span>
+                          <span
                             className={`flex items-center justify-center w-[12px] h-[12px] mr-[10px]`}
                           >
                             <svg
+                              aria-hidden='true'
                               className={`
                                 ${!(activeOrder?.property === key.property)? 'hidden' : ''}
                                 ${activeOrder?.property === key.property && activeOrder?.order !== 'asc' ? 'rotate-90' : '-rotate-90'}
@@ -532,10 +517,10 @@ function Table <T extends Record<string, any>>({
                             >
                               <path d="M310.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-192 192c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L242.7 256 73.4 86.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l192 192z"/>
                             </svg>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+                          </span>
+                        </span>
+                      </span>
+                    </button>
                   </th>)
                 )}
               </tr>
@@ -545,14 +530,12 @@ function Table <T extends Record<string, any>>({
                 <tr
                   role='row'
                   data-row
-                  key={uuidv4()}
                   className={`  
                     ${styleClassNames?.rows?.paddingB ?? ''}
                   `}
                   ref={rowRef}
                 >
                   <td
-                    key={uuidv4()}
                     role='cell'
                     colSpan={columns.length}
                     className={`
@@ -571,24 +554,29 @@ function Table <T extends Record<string, any>>({
 
               {displayedRange.length > 0 && displayedRange.map((row: T, rowIndex: number): ReactNode => (
                 <tr
-                  key={uuidv4()}
+                  key={row.id ?? rowIndex}
                   ref={rowRef}
                   role='row'
                   data-row
                   onMouseEnter={() => {
-                    setHoveredRow(row);
                     if (onRowHover) {
                       onRowHover(row);
                     }
                   }}
                   onMouseLeave={() => {
-                    setHoveredRow(null);
                     if (onRowHover) {
                       onRowHover(null);
                     }
                   }}
                   onClick={() => {
                     if (onRowClick) {
+                      onRowClick(row);
+                    }
+                  }}
+                  tabIndex={onRowClick ? 0 : undefined}
+                  onKeyDown={(e) => {
+                    // Only when the row itself has the focus, not a button or a link inside a cell.
+                    if (onRowClick && e.key === 'Enter' && e.target === e.currentTarget) {
                       onRowClick(row);
                     }
                   }}
@@ -602,8 +590,7 @@ function Table <T extends Record<string, any>>({
                   {columns.map((column, colIndex) => (
                     Object.keys(row).includes(String(column.property)) && (
                       <td
-                        title={row.id ? `id: ${row.id}` : ''}
-                        key={uuidv4()}
+                        key={String(column.property)}
                         role='cell'
                         className={`
                           text-left transition-colors duration-200
@@ -673,29 +660,29 @@ function Table <T extends Record<string, any>>({
               ${styleClassNames?.pagination?.buttonBackgroundColor ?? 'bg-gray-800'}
             `}
           >
-            {currentPage - 1 >= 1 && (
-              <button
-                type='button'
-                role='previousButton'
-                onClick={() => setCurrentPage(currentPage - 1)}
-                className={`
-                  disabled:opacity-50 cursor-pointer
-                  ${styleClassNames?.pagination?.previousButtonPadding ?? 'pl-[20px] pr-3'}
-                  ${styleClassNames?.pagination?.previousButtonRoundedL ?? 'rounded-l-[20px]'}
-                  ${styleClassNames?.pagination?.textColor ?? 'text-white'}
-                  ${styleClassNames?.pagination?.buttonBackgroundColorHover ?? 'hover:bg-gray-500 py-[9px]'}
-                `}
-                aria-label='Previous page'
-              >
-                <svg className='rotate-180 h-[15px]' xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512" fill={styleClassNames?.pagination?.navButtonsColor ?? '#fff'}>
-                  <path d="M310.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-192 192c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L242.7 256 73.4 86.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l192 192z"/>
-                </svg>
-              </button>
-            )}     
+            {/* Kept in place on the first and last pages (aria-disabled), so that the focus is not lost. */}
+            <button
+              type='button'
+              aria-disabled={currentPage <= 1}
+              onClick={() => currentPage > 1 && setCurrentPage(currentPage - 1)}
+              className={`
+                cursor-pointer aria-disabled:opacity-50 aria-disabled:cursor-default
+                ${styleClassNames?.pagination?.previousButtonPadding ?? 'pl-[20px] pr-3'}
+                ${styleClassNames?.pagination?.previousButtonRoundedL ?? 'rounded-l-[20px]'}
+                ${styleClassNames?.pagination?.textColor ?? 'text-white'}
+                ${styleClassNames?.pagination?.buttonBackgroundColorHover ?? 'hover:bg-gray-500 py-[9px]'}
+              `}
+              aria-label={textContent?.previousPageButtonLabel ?? 'Previous page'}
+            >
+              <svg aria-hidden='true' className='rotate-180 h-[15px]' xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512" fill={styleClassNames?.pagination?.navButtonsColor ?? '#fff'}>
+                <path d="M310.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-192 192c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L242.7 256 73.4 86.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l192 192z"/>
+              </svg>
+            </button>
 
             {pagesNumbers.map((page, index) =>
               typeof page === 'number' ? (
                 <button
+                  type='button'
                   key={index}
                   onClick={() => setCurrentPage(page)}
                   className={`px-3 py-[5px] ${
@@ -718,24 +705,23 @@ function Table <T extends Record<string, any>>({
               )
             )}
 
-            {currentPage + 1 <= pagesNumber && (
-              <button
-                role='nextButton'
-                aria-label='Next page'
-                onClick={() => setCurrentPage(currentPage + 1)}
-                className={`
-                  disabled:opacity-50  cursor-pointer
-                  ${styleClassNames?.pagination?.nextButtonPadding ?? 'pl-3 pr-[20px]'}
-                  ${styleClassNames?.pagination?.nextButtonRoundedR ?? 'rounded-r-[20px]'}
-                  ${styleClassNames?.pagination?.textColor ?? 'text-white'}
-                  ${styleClassNames?.pagination?.buttonBackgroundColorHover ?? 'hover:bg-gray-500 py-[9px]'}
-                `}
-              >
-                <svg className='h-[15px]' xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512" fill={styleClassNames?.pagination?.navButtonsColor ?? '#fff'}>
-                  <path d="M310.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-192 192c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L242.7 256 73.4 86.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l192 192z"/>
-                </svg>
-              </button>
-            )}
+            <button
+              type='button'
+              aria-disabled={currentPage >= pagesNumber}
+              aria-label={textContent?.nextPageButtonLabel ?? 'Next page'}
+              onClick={() => currentPage < pagesNumber && setCurrentPage(currentPage + 1)}
+              className={`
+                cursor-pointer aria-disabled:opacity-50 aria-disabled:cursor-default
+                ${styleClassNames?.pagination?.nextButtonPadding ?? 'pl-3 pr-[20px]'}
+                ${styleClassNames?.pagination?.nextButtonRoundedR ?? 'rounded-r-[20px]'}
+                ${styleClassNames?.pagination?.textColor ?? 'text-white'}
+                ${styleClassNames?.pagination?.buttonBackgroundColorHover ?? 'hover:bg-gray-500 py-[9px]'}
+              `}
+            >
+              <svg aria-hidden='true' className='h-[15px]' xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512" fill={styleClassNames?.pagination?.navButtonsColor ?? '#fff'}>
+                <path d="M310.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-192 192c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L242.7 256 73.4 86.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l192 192z"/>
+              </svg>
+            </button>
           </div>
         </div>
       </div>

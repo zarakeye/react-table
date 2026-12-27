@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Column } from './Table';
 import Table from './Table';
 
@@ -208,8 +209,6 @@ describe('Table Component', () => {
         }}
       />
     );
-
-    screen.debug();
   });
 
   it('should display correctly columns headers', () => {
@@ -260,7 +259,7 @@ describe('Table Component', () => {
   });
 
   it('should manage pagination', () => {
-    const nextButton = screen.getByRole('nextButton');
+    const nextButton = screen.getByRole('button', { name: 'Page suivante' });
     fireEvent.click(nextButton);
     
     expect(screen.getByText(/Johnson/i)).toBeInTheDocument(); // Johnson is on the second page();
@@ -342,5 +341,68 @@ describe('Table — default row styles', () => {
     expect(firstCell).toHaveClass('bg-gray-500', 'text-white', 'px-4', 'py-2', 'group-hover:bg-gray-200', 'group-hover:text-gray-900');
     expect(secondCell).toHaveClass('bg-gray-600');
     expect(firstCell.querySelector('div')).toBeNull();
+  });
+});
+
+describe('Table — keyboard and screen readers', () => {
+  it('sorts with the keyboard, says so with aria-sort, and keeps the focus on the header', async () => {
+    const user = userEvent.setup();
+    render(<Table columns={columns} rows={rows} defaultOrder={{ property: 'lastName', order: 'asc' }} />);
+    const button = screen.getByRole('button', { name: 'Nom de famille' });
+    const header = screen.getByRole('columnheader', { name: 'Nom de famille' });
+    expect(header).toHaveAttribute('aria-sort', 'ascending');
+
+    button.focus();
+    await user.keyboard('{Enter}');
+
+    expect(header).toHaveAttribute('aria-sort', 'descending');
+    expect(button).toHaveFocus();
+    expect(screen.getAllByRole('columnheader').filter((th) => th.hasAttribute('aria-sort'))).toHaveLength(1);
+  });
+
+  it('opens a focused row with Enter, but not when the key comes from inside a cell', async () => {
+    const user = userEvent.setup();
+    const onRowClick = vi.fn();
+    const withLink: Column<User>[] = [{ ...columns[0], render: (value) => <a href="#profile">{value}</a> }];
+    render(<Table columns={withLink} rows={rows.slice(0, 1)} onRowClick={onRowClick} />);
+    const [, row] = screen.getAllByRole('row');
+
+    row.focus();
+    await user.keyboard('{Enter}');
+    expect(onRowClick).toHaveBeenCalledExactlyOnceWith(rows[0]);
+
+    onRowClick.mockClear();
+    fireEvent.keyDown(screen.getByRole('link'), { key: 'Enter' });
+    expect(onRowClick).not.toHaveBeenCalled();
+  });
+
+  it('leaves the rows out of the tab order without onRowClick', () => {
+    render(<Table columns={columns} rows={rows} />);
+    expect(screen.getAllByRole('row').some((row) => row.hasAttribute('tabindex'))).toBe(false);
+  });
+
+  it('names the pagination buttons with textContent and keeps the focus on the last page', async () => {
+    const user = userEvent.setup();
+    render(<Table columns={columns} rows={rows} textContent={{ nextPageButtonLabel: 'Page suivante' }} />);
+    const next = screen.getByRole('button', { name: 'Page suivante' });
+    expect(screen.getByRole('button', { name: 'Previous page' })).toHaveAttribute('aria-disabled', 'true');
+
+    next.focus();
+    while (next.getAttribute('aria-disabled') !== 'true') await user.keyboard('{Enter}');
+    expect(next).toHaveFocus();
+    const lastPage = screen.getByRole('button', { current: 'page' }).textContent;
+    await user.keyboard('{Enter}');
+    expect(screen.getByRole('button', { current: 'page' }).textContent).toBe(lastPage);
+  });
+
+  it('gives each search field its own label when two tables share a page', () => {
+    render(<><Table columns={columns} rows={rows} /><Table columns={columns} rows={rows} /></>);
+    const [first, second] = screen.getAllByLabelText('Search');
+    expect(first.id).not.toBe(second.id);
+  });
+
+  it('shows the first custom option in the range selector', () => {
+    render(<Table columns={columns} rows={rows} rangeLengthOptions={[5, 15]} />);
+    expect(screen.getByText('Show 5 entries')).toBeInTheDocument();
   });
 });
