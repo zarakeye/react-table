@@ -105,9 +105,9 @@ La ligne (`<tr>`) porte la classe `group`. Chaque cellule (`<td>`) réagit au su
 
 ## 3. Un paquet qui ne contient que la bibliothèque (1.10.2)
 
-**Avant.** Le paquet publié pesait environ 1,1 Mo. Il contenait la page de démonstration, des tests compilés, des captures d'écran, et une copie des dépendances, que npm installait déjà de son côté.
+**Avant.** Le paquet publié pesait environ 900 Ko une fois installé. Il contenait la page de démonstration, des tests compilés, des captures d'écran, et une copie des dépendances, que npm installait déjà de son côté.
 
-**Après.** Il pèse environ 25 Ko : le code et les types. Dans `vite.config.ts`, les dépendances sont déclarées *externes* : le code publié garde l'instruction `import`, et c'est le projet de l'utilisateur qui les fournit.
+**Après.** Il pèse environ 54 Ko, dont 25 Ko de code ; le reste est surtout le README. Dans `vite.config.ts`, les dépendances sont déclarées *externes* : le code publié garde l'instruction `import`, et c'est le projet de l'utilisateur qui les fournit.
 
 React est en `peerDependencies` : la bibliothèque utilise le React du projet. C'est nécessaire, pas seulement plus léger, car deux copies de React dans une page font échouer les hooks.
 
