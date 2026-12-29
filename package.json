@@ -1,7 +1,7 @@
 {
-  "name": "react-ts-tab-lib",
+  "name": "@zarakeye/react-tab",
   "private": false,
-  "version": "1.13.0",
+  "version": "2.0.0",
   "sideEffects": false,
   "type": "module",
   "main": "./dist/index.js",
