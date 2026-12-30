@@ -1,4 +1,5 @@
 # @zarakeye/react-table : A React table component implemented in TypeScript
+> Formerly published as `react-ts-tab-lib`.
 
     A small TypeScript library developed for React rendering a generic table of selected properties of typed entries. It allows to customize the displayed name of every property as column header and how its value is rendered. A search bar allows to look for some occurrence of its input in entries.
 
@@ -357,7 +358,7 @@ By default, rows alternate two shades of gray with white text. The colors paint 
 
 ## How it works, and why
 
-[docs/evolution.md](https://github.com/zarakeye/@zarakeye/react-table/blob/main/docs/evolution.md) (in French) explains how the implementation evolved: derived data instead of copied state, overridable default styles, stable keys, keyboard support.
+[docs/evolution.md](https://github.com/zarakeye/react-table/blob/main/docs/evolution.md) (in French) explains how the implementation evolved: derived data instead of copied state, overridable default styles, stable keys, keyboard support.
 
 ## Changelog
 
