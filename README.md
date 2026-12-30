@@ -1,4 +1,4 @@
-# react-ts-tab-lib : A React table component implemented in TypeScript
+# @zarakeye/react-table : A React table component implemented in TypeScript
 
     A small TypeScript library developed for React rendering a generic table of selected properties of typed entries. It allows to customize the displayed name of every property as column header and how its value is rendered. A search bar allows to look for some occurrence of its input in entries.
 
@@ -6,10 +6,10 @@
 
 ## Installation
 
-    **react-ts-tab-lib** requires react 19 and can be used in your project by running the following command at the root of your project:
+    **@zarakeye/react-table** requires react 19 and can be used in your project by running the following command at the root of your project:
 
 ```bash
-npm install react-ts-tab-lib
+npm install @zarakeye/react-table
 ```
 
 The component is styled with **Tailwind CSS** classes, its defaults included (alternating rows, hover…). Your Tailwind build must therefore scan the library, otherwise those classes are never generated:
@@ -18,10 +18,10 @@ The component is styled with **Tailwind CSS** classes, its defaults included (al
 
 ```css
 @import 'tailwindcss';
-@source '../node_modules/react-ts-tab-lib/dist';
+@source '../node_modules/@zarakeye/react-table/dist';
 ```
 
-- **Tailwind v3** — in `tailwind.config.js`, add `'./node_modules/react-ts-tab-lib/dist/**/*.js'` to `content`.
+- **Tailwind v3** — in `tailwind.config.js`, add `'./node_modules/@zarakeye/react-table/dist/**/*.js'` to `content`.
 
 The library ships no stylesheet of its own.
 
@@ -34,8 +34,8 @@ Then, create an `Columns` array to define which properties you want to diplay an
 Let's say we're working on entries of type `User` : here is a basic usage of our library:
 
 ```ts
-import { Table } from 'react-ts-tab-lib'
-import type { Column } from 'react-ts-tab-lib'
+import { Table } from '@zarakeye/react-table'
+import type { Column } from '@zarakeye/react-table'
 
 interface User {
     id: number;
@@ -357,7 +357,7 @@ By default, rows alternate two shades of gray with white text. The colors paint 
 
 ## How it works, and why
 
-[docs/evolution.md](https://github.com/zarakeye/react-ts-tab-lib/blob/main/docs/evolution.md) (in French) explains how the implementation evolved: derived data instead of copied state, overridable default styles, stable keys, keyboard support.
+[docs/evolution.md](https://github.com/zarakeye/@zarakeye/react-table/blob/main/docs/evolution.md) (in French) explains how the implementation evolved: derived data instead of copied state, overridable default styles, stable keys, keyboard support.
 
 ## Changelog
 

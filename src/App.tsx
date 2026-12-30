@@ -779,13 +779,13 @@ function App() {
 
   return (
     <main>
-      <h1 className="text-3xl font-bold mb-2">react-ts-tab-lib</h1>
+      <h1 className="text-3xl font-bold mb-2">@zarakeye/react-table</h1>
       <p className="mb-8">
         Démonstration de ma bibliothèque de tableau React et TypeScript : tri par colonne,
         recherche, pagination.{' '}
-        <a className="underline" href="https://www.npmjs.com/package/react-ts-tab-lib">npm</a>
+        <a className="underline" href="https://www.npmjs.com/package/@zarakeye/react-table">npm</a>
         {' · '}
-        <a className="underline" href="https://github.com/zarakeye/react-ts-tab-lib">code source</a>
+        <a className="underline" href="https://github.com/zarakeye/react-table">code source</a>
       </p>
       <Table
       columns={columns}
